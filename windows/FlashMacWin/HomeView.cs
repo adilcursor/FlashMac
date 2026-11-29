@@ -35,8 +35,29 @@ public class HomeView : Grid
         tag.HorizontalAlignment = HorizontalAlignment.Center;
         center.Children.Add(tag);
 
-        var cards = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 36, 0, 0), MaxWidth = 1120 };
-        foreach (var f in Features.All) cards.Children.Add(Card(f, () => window.Open(f)));
+        // One row of five when wide enough, otherwise centred 3 + 2 (or 2 + 2 + 1) rows.
+        var cards = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 30, 0, 0) };
+        var cardViews = Features.All.Select(f => Card(f, () => window.Open(f))).ToList();
+        var layout = "";
+        void Arrange()
+        {
+            var width = ActualWidth - 48;
+            int[] rowsSpec = width >= 5 * 218 ? new[] { 5 } : width >= 3 * 218 ? new[] { 3, 2 } : new[] { 2, 2, 1 };
+            var key = string.Join(",", rowsSpec);
+            if (key == layout) return;
+            layout = key;
+            foreach (var row in cards.Children.OfType<StackPanel>()) row.Children.Clear();
+            cards.Children.Clear();
+            var i = 0;
+            foreach (var n in rowsSpec)
+            {
+                var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
+                for (var k = 0; k < n && i < cardViews.Count; k++) row.Children.Add(cardViews[i++]);
+                cards.Children.Add(row);
+            }
+        }
+        Arrange();
+        SizeChanged += (_, _) => Arrange();
         center.Children.Add(cards);
 
         if (!Mole.Available)

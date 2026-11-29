@@ -25,6 +25,8 @@ public static class Program
                             "FlashMac", MessageBoxButton.OK, MessageBoxImage.Warning);
             e.Handled = true;
         };
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => { if (e.ExceptionObject is Exception ex) Log.Error(ex); };
+        TaskScheduler.UnobservedTaskException += (_, e) => { Log.Error(e.Exception); e.SetObserved(); };
         app.Run(new MainWindow());
     }
 }
@@ -83,7 +85,8 @@ public class MainWindow : Window
             if (e.Key == Key.System && e.SystemKey == Key.Left && currentScreen != null) { ShowHome(); e.Handled = true; }
         };
 
-        if (Enum.TryParse<Feature>(TestMode.Screen, true, out var f)) Open(f);
+        // Open a screen from the command line only once the window is running its message loop.
+        if (Enum.TryParse<Feature>(TestMode.Screen, true, out var f)) Loaded += (_, _) => Open(f);
         if (TestMode.Enabled) ContentRendered += async (_, _) => await TakeScreenshotAndExit();
     }
 
@@ -97,14 +100,23 @@ public class MainWindow : Window
     public void Open(Feature f)
     {
         currentScreen?.Dispose();
-        FrameworkElement body = f switch
+        FrameworkElement body;
+        try
         {
-            Feature.Clean => new PreviewRunView(this, Feature.Clean),
-            Feature.Optimize => new PreviewRunView(this, Feature.Optimize),
-            Feature.Uninstall => new UninstallView(this),
-            Feature.Analyze => new AnalyzeView(this),
-            _ => new StatusView(this),
-        };
+            body = f switch
+            {
+                Feature.Clean => new PreviewRunView(this, Feature.Clean),
+                Feature.Optimize => new PreviewRunView(this, Feature.Optimize),
+                Feature.Uninstall => new UninstallView(this),
+                Feature.Analyze => new AnalyzeView(this),
+                _ => new StatusView(this),
+            };
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex);
+            body = new Border { Margin = new Thickness(20), Child = Ui.Banner("This screen couldn't open: " + ex.Message + "\nDetails: " + Log.FilePath, Theme.Red) };
+        }
         currentScreen = body as IDisposable;
 
         var grid = new Grid();

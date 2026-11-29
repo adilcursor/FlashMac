@@ -76,7 +76,8 @@ public class UninstallView : Grid, IDisposable
         SetRow(hint, 3);
         Children.Add(hint);
 
-        Load(false);
+        var started = false;
+        Loaded += (_, _) => { if (!started) { started = true; Load(false); } };
     }
 
     static Grid Columns()

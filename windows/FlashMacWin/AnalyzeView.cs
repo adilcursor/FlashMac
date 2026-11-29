@@ -52,7 +52,8 @@ public class AnalyzeView : Grid, IDisposable
 
         SetRow(body, 1);
         Children.Add(body);
-        Load(false);
+        var started = false;
+        Loaded += (_, _) => { if (!started) { started = true; Load(false); } };
     }
 
     void Up() { if (stack.Count > 1) { stack.RemoveAt(stack.Count - 1); Load(false); } }

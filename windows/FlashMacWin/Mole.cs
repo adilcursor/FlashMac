@@ -271,6 +271,7 @@ public static class ReportParser
         var body = line;
         if (Symbols.TryGetValue(line[0], out var k)) { kind = k; body = line[1..].Trim(); }
         if (body.EndsWith(" dry")) body = body[..^4];
+        body = body.Replace(" dry)", ")");
         string size = null;
         var matches = SizeRx.Matches(body);
         if (matches.Count > 0)
@@ -280,6 +281,8 @@ public static class ReportParser
             var prefix = body[..m.Index].TrimEnd();
             var suffix = body[(m.Index + m.Length)..].Trim();
             if (suffix.Length == 0 && prefix.EndsWith(",")) body = prefix[..^1];
+            else if (suffix == ")" && prefix.EndsWith(",")) body = prefix[..^1].TrimEnd() + ")";   // "(2 items, 48B)"
+            else if (suffix == ")" && prefix.EndsWith("(")) body = prefix[..^1].TrimEnd();         // "(48B)"
         }
         body = body.Replace(" · ", " — ");
         return new ReportLine { Kind = kind, Text = body, Size = size };
