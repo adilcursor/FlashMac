@@ -1,0 +1,42 @@
+name: Windows build
+
+on:
+  push:
+    branches: [windows-app, main]
+    paths:
+      - 'windows/**'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build portable package
+        shell: pwsh
+        run: ./windows/build.ps1
+
+      - name: Smoke test (read-only and dry runs only)
+        shell: pwsh
+        run: ./windows/smoke-test.ps1
+
+      - name: Upload FlashMac-Windows.zip
+        uses: actions/upload-artifact@v4
+        with:
+          name: FlashMac-Windows
+          path: windows/out/FlashMac-Windows.zip
+          if-no-files-found: error
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test
+          path: windows/out/shots/

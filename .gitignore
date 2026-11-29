@@ -3,3 +3,6 @@ build/
 .swiftpm/
 .DS_Store
 *.xcodeproj/
+windows/out/
+windows/**/bin/
+windows/**/obj/

@@ -1,0 +1,22 @@
+FlashMac for Windows - third-party notices
+==========================================
+
+FlashMac for Windows is released under the MIT License (see LICENSE in the FlashMac repository,
+https://github.com/adilcursor/FlashMac).
+
+It ships with a separate program in the "mole" folder:
+
+Mole for Windows (CLI), version 1.47.0
+  Copyright (c) tw93 and contributors
+  License: GNU General Public License v3.0 (full text in mole\LICENSE)
+  Source code: https://github.com/tw93/Mole/tree/V1.47.0-windows
+  Release:     https://github.com/tw93/Mole/releases/tag/V1.47.0-windows
+
+FlashMac starts Mole as a separate program and reads its output. Mole is included unmodified,
+except that FlashMac creates one extra file at runtime, mole\bin\_flashmac_uninstall_lib.ps1:
+a copy of mole\bin\uninstall.ps1 with its final lines (the ones that start the interactive
+menu) removed, so FlashMac's own window can pick the apps to uninstall. That file is covered
+by the GPL-3.0 like the rest of Mole.
+
+"Mole" is a trademark of the Mole project. FlashMac is an independent app and is not affiliated
+with or endorsed by Mole.
