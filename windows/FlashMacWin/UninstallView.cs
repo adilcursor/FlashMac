@@ -50,12 +50,15 @@ public class UninstallView : Grid, IDisposable
         right.Children.Add(uninstallBtn);
         bar.Children.Add(right);
 
-        search.TextChanged += (_, _) => RenderRows();
-        search.ToolTip = "Search apps";
+        var placeholder = Ui.T("Search apps", 13, null, Theme.Faint);
+        placeholder.Margin = new Thickness(11, 0, 0, 0);
+        placeholder.IsHitTestVisible = false;
+        search.TextChanged += (_, _) => { placeholder.Visibility = search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed; RenderRows(); };
+        var searchBox = new Grid { Children = { search, placeholder } };
         bar.Children.Add(new StackPanel
         {
             Orientation = Orientation.Horizontal,
-            Children = { search, new Border { Width = 12 }, count },
+            Children = { searchBox, new Border { Width = 12 }, count },
         });
         Children.Add(bar);
 
