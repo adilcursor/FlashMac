@@ -155,13 +155,13 @@ public class StatusView : Grid, IDisposable
             Cell(0, 0, "Process", Theme.Faint, FontWeights.SemiBold); Cell(0, 1, "PID", Theme.Faint, FontWeights.SemiBold);
             Cell(0, 2, "CPU", Theme.Faint, FontWeights.SemiBold); Cell(0, 3, "Memory", Theme.Faint, FontWeights.SemiBold);
             var i = 1;
-            foreach (var p in procs)
+            foreach (var pr in procs)
             {
                 g.RowDefinitions.Add(new RowDefinition());
-                Cell(i, 0, p.Get("name").Str(), Theme.Text);
-                Cell(i, 1, p.Get("pid").Num().ToString("0"), Theme.Sub);
-                Cell(i, 2, $"{p.Get("cpu").Num():0.0}%", Theme.Text);
-                Cell(i, 3, p.Get("memory_bytes") is { } mb ? Fmt.Bytes(mb.GetDouble()) : $"{p.Get("memory").Num():0.0}%", Theme.Text);
+                Cell(i, 0, pr.Get("name").Str(), Theme.Text);
+                Cell(i, 1, pr.Get("pid").Num().ToString("0"), Theme.Sub);
+                Cell(i, 2, $"{pr.Get("cpu").Num():0.0}%", Theme.Text);
+                Cell(i, 3, pr.Get("memory_bytes") is { } mb ? Fmt.Bytes(mb.GetDouble()) : $"{pr.Get("memory").Num():0.0}%", Theme.Text);
                 i++;
             }
             var card = Section("Top processes", g);
